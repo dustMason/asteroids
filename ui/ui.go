@@ -44,11 +44,11 @@ type keyMap struct {
 var keys = keyMap{
 	Up: key.NewBinding(
 		key.WithKeys("up", "k", "w"),
-		key.WithHelp("↑/k", "move up"),
+		key.WithHelp("↑/k", "thrust"),
 	),
 	Down: key.NewBinding(
-		key.WithKeys("down", "j", "x"),
-		key.WithHelp("↓/j", "move down"),
+		key.WithKeys("down", "j", "s"),
+		key.WithHelp("↓/s", "reverse"),
 	),
 	Left: key.NewBinding(
 		key.WithKeys("left", "h", "a"),
@@ -104,9 +104,9 @@ func (m UIModel) handleMessage(msg tea.Msg) (tea.Model, tea.Cmd) {
 	case tea.KeyMsg:
 		switch {
 		case key.Matches(msg, m.keys.Up):
-			m.world.AcceleratePlayer(-1, m.playerID)
-		case key.Matches(msg, m.keys.Down):
 			m.world.AcceleratePlayer(1, m.playerID)
+		case key.Matches(msg, m.keys.Down):
+			m.world.AcceleratePlayer(-1, m.playerID)
 		case key.Matches(msg, m.keys.Left):
 			m.world.RotatePlayer(-1, m.playerID)
 		case key.Matches(msg, m.keys.Right):

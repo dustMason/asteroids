@@ -14,6 +14,7 @@ import (
 	"log"
 	"os"
 	"os/signal"
+	"strings"
 	"syscall"
 	"time"
 )
@@ -67,13 +68,33 @@ func teaHandler(w *world.World) bm.Handler {
 			return nil, nil
 		}
 		pubKey := string(gossh.MarshalAuthorizedKey(s.PublicKey()))
+		if !w.PlayerJoin(pubKey, s.User()) {
+			writeFullServerMessage(s, w.PlayerNames())
+			return nil, nil
+		}
 		m := ui.NewUIModel(w, pubKey, s.User(), pty.Window.Width, pty.Window.Height)
-		w.PlayerJoin(pubKey, s.User())
 		w.OnPlayerDeath(pubKey, func() {
 			_ = s.Exit(0)
 		})
 		return m, []tea.ProgramOption{tea.WithAltScreen()}
 	}
+}
+
+func writeFullServerMessage(s ssh.Session, playerNames []string) {
+	_, _ = fmt.Fprint(s, fullServerMessage(playerNames))
+	_ = s.Exit(1)
+}
+
+func fullServerMessage(playerNames []string) string {
+	if len(playerNames) == 0 {
+		playerNames = []string{"unknown pilots"}
+	}
+
+	return fmt.Sprintf(
+		"\nShroids is full right now.\n\nThere are already %d pilots flying:\n  %s\n\nTry again when someone disconnects.\n",
+		len(playerNames),
+		strings.Join(playerNames, "\n  "),
+	)
 }
 
 func (s *Server) Listen() {

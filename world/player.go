@@ -11,6 +11,7 @@ type player struct {
 	body
 	id      string
 	name    string
+	color   string
 	onDeath func()
 
 	// counters

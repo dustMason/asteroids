@@ -25,6 +25,10 @@ func (v *vector) add(vv vector) vector {
 	return vector{x: v.x + vv.x, y: v.y + vv.y}
 }
 
+func vectorDistance(a, b vector) float64 {
+	return math.Hypot(a.x-b.x, a.y-b.y)
+}
+
 func (v *vector) rotate(degrees float64) {
 	radians := degrees * math.Pi / 180
 	cos := math.Cos(radians)

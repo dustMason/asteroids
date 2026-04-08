@@ -16,10 +16,16 @@ type body struct {
 	char    rune
 }
 
-func (b *body) Draw(r *vv.Rasterizer) {
+func (b *body) Draw(r *vv.Rasterizer, transform rasterTransform) {
+	if len(b.form) == 0 {
+		return
+	}
+
 	r.DrawOp = draw.Src
-	for _, v := range b.form {
-		r.LineTo(float32(v.x+b.pos.x), float32(v.y+b.pos.y))
+	first := b.form[0]
+	r.MoveTo(transform.X(first.x+b.pos.x), transform.Y(first.y+b.pos.y))
+	for _, v := range b.form[1:] {
+		r.LineTo(transform.X(v.x+b.pos.x), transform.Y(v.y+b.pos.y))
 	}
 	r.ClosePath()
 }
@@ -65,6 +71,18 @@ func (b *body) collidesWith(ob *body) bool {
 		}
 	}
 	return false
+}
+
+func (b *body) overlaps(ob *body) bool {
+	return b.collidesWith(ob) || ob.collidesWith(b)
+}
+
+func (b *body) containsPoint(p vector) bool {
+	points := make([]pip.Point, 0, len(b.form))
+	for _, bp := range b.form {
+		points = append(points, pip.Point{X: bp.x + b.pos.x, Y: bp.y + b.pos.y})
+	}
+	return pip.PointInPolygon(pip.Point{X: p.x, Y: p.y}, pip.Polygon{Points: points})
 }
 
 func pointsToVectors(points []image.Point) []vector {
